@@ -3,6 +3,12 @@ spring:
     active: dev
   application:
     name: personal-api
+
+  # Jackson Configuration for LocalDateTime
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
   
   # Database Configuration
   datasource:

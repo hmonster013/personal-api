@@ -64,6 +64,9 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(authz -> authz
+                        // Swagger and API documentation (MUST BE FIRST)
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
+
                         // Public endpoints
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/api/v1/public/**").permitAll()
@@ -79,17 +82,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/skills/**").permitAll()
                         .requestMatchers("/health").permitAll()
 
+                        // Actuator endpoints
+                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                        .requestMatchers("/actuator/**").hasRole("ADMIN")
+
                         // CRUD operations (CREATE, UPDATE, DELETE) require ADMIN role
                         .requestMatchers(HttpMethod.POST, "/api/v1/*/create").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/*/*/update").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/*/*/delete").hasRole("ADMIN")
-
-                        // Swagger and API documentation
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-
-                        // Actuator endpoints
-                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
-                        .requestMatchers("/actuator/**").hasRole("ADMIN")
 
                         // All other requests require authentication
                         .anyRequest().authenticated()
