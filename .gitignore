@@ -1,0 +1,99 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Environment Variables ###
+.env
+.env.local
+.env.development
+.env.test
+.env.prod
+.env.staging
+
+### Database ###
+*.db
+*.sqlite
+*.sqlite3
+
+### Logs ###
+logs/
+*.log
+*.log.*
+spring.log
+
+### Security ###
+*.key
+*.pem
+*.p12
+*.jks
+keystore.*
+truststore.*
+
+### Application Specific ###
+uploads/
+temp/
+cache/
+
+### OS ###
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+### Backup files ###
+*.bak
+*.backup
+*.tmp
+*.swp
+*.swo
+*~
+
+### Maven ###
+dependency-reduced-pom.xml
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties
+
+### Spring Boot ###
+*.pid
+*.pid.lock
+
+### Docker ###
+.dockerignore
+docker-compose.override.yml
+
+### Scripts ###
+flyway-migrate.bat
+flyway-migrate.sh

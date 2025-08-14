@@ -1,0 +1,51 @@
+spring:
+  profiles:
+    active: test
+  application:
+    name: personal-api-test
+  
+  # H2 Database for testing
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  h2:
+    console:
+      enabled: true
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+
+# Disable security for testing
+security:
+  enabled: false
+
+# Test configurations
+app:
+  links:
+    telegram: "https://t.me/test"
+    facebook: "https://www.facebook.com/test"
+    twitter: "https://www.twitter.com/test"
+    instagram: "https://www.instagram.com/test"
+    linkedin: "https://www.linkedin.com/test"
+    github: "https://github.com/test"
+
+# Cloudinary test config
+cloudinary:
+  cloud-name: test-cloud
+  api-key: test-key
+  api-secret: test-secret
+
+# Logging
+logging:
+  level:
+    com.example.personalapi: DEBUG
+    org.springframework.web: DEBUG

@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: personal-api-test
+  
+  # Test Database Configuration (H2 in-memory)
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+  
+  # JPA Configuration for testing
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+  
+  # H2 Console (for debugging)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  # Disable Flyway for tests
+  flyway:
+    enabled: false
+  
+  # Redis Configuration (use embedded or mock)
+  data:
+    redis:
+      host: localhost
+      port: 6370  # Different port for test
+      timeout: 1000ms
+
+# Server Configuration
+server:
+  port: 0  # Random port for testing
+
+# Logging Configuration
+logging:
+  level:
+    com.example.personalapi: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Application Specific Configuration for testing
+app:
+  jwt:
+    secret: testSecretKeyForJWTTokenGenerationInTestEnvironment
+    expiration: 3600000  # 1 hour
+    refresh-expiration: 7200000  # 2 hours
+  cors:
+    allowed-origins: "*"
+    allowed-methods: "*"
+    allowed-headers: "*"
+    allow-credentials: true
