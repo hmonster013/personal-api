@@ -79,9 +79,13 @@ public class CloudinaryService {
                 optionsConfig.put("secure", true);
             }
 
-            String url = cloudinary.url().transformation(new Transformation()).generate(publicId);
+            // Generate URL with proper options
+            String url = cloudinary.url()
+                    .transformation(new Transformation())
+                    .secure(true)
+                    .generate(publicId);
 
-            log.debug("Generated Cloudinary URL for public_id: {}", publicId);
+            log.debug("Generated Cloudinary URL for public_id: {} -> {}", publicId, url);
             return new CloudinaryUrlResult(url, optionsConfig);
 
         } catch (Exception e) {
