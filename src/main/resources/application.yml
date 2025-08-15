@@ -111,9 +111,6 @@ logging:
     org.springframework.security: DEBUG
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
-    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 
 # Application Specific Configuration
 app:
@@ -138,12 +135,13 @@ spring:
   config:
     activate:
       on-profile: dev
-  
+  output:
+    ansi:
+      enabled: ALWAYS
   jpa:
     show-sql: true
     hibernate:
       ddl-auto: update
-  
   devtools:
     restart:
       enabled: true

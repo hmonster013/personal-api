@@ -60,3 +60,15 @@ app:
     allowed-methods: "*"
     allowed-headers: "*"
     allow-credentials: true
+  links:
+    telegram: "https://t.me/test"
+    facebook: "https://www.facebook.com/test"
+    twitter: "https://www.twitter.com/test"
+    instagram: "https://www.instagram.com/test"
+    linkedin: "https://www.linkedin.com/test"
+    github: "https://github.com/test"
+
+cloudinary:
+  cloud-name: test-cloud
+  api-key: test-key
+  api-secret: test-secret

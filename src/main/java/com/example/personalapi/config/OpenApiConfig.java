@@ -34,11 +34,11 @@ import org.springframework.context.annotation.Configuration;
     servers = {
         @Server(
             description = "Development Server",
-            url = "http://localhost:8080/api/v1"
+            url = "http://localhost:8080"
         ),
         @Server(
             description = "Production Server",
-            url = "https://api.example.com/api/v1"
+            url = "https://api.example.com"
         )
     },
     security = {
