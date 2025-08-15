@@ -10,7 +10,6 @@ import lombok.Setter;
 @Setter
 public class Skills extends BaseEntity {
 
-    @Lob
     @Column(name = "icon", columnDefinition = "TEXT")
     private String icon;
 

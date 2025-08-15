@@ -82,7 +82,7 @@ public class ContactController {
         }
     }
     
-    @GetMapping
+    @GetMapping(URI.LIST)
     @Operation(summary = "Get all contacts with pagination")
     public ResponseEntity<BaseResponse<Page<ContactDto>>> getAllContacts(
             @RequestParam(defaultValue = "0") int page,

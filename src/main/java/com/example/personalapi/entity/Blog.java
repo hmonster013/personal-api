@@ -14,9 +14,8 @@ public class Blog extends BaseEntity {
     @Column(name = "title", nullable = false)
     private String title;
 
-    @Lob
     @Column(name = "content", columnDefinition = "TEXT")
-    private  String content;
+    private String content;
 
     @Column(name = "description")
     private  String description;

@@ -22,7 +22,6 @@ public class Experience extends BaseEntity {
     @Column(name = "job_title", nullable = false)
     private String jobTitle;
 
-    @Lob
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
