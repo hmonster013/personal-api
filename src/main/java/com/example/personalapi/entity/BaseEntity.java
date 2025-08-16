@@ -32,7 +32,8 @@ public abstract class BaseEntity {
     private LocalDateTime updatedAt;
 
     @Version
-    private Long version;
+    @Column(name = "version")
+    private Long version = 0L;
 
     @PrePersist
     protected void onCreate() {

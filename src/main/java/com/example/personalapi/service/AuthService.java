@@ -98,8 +98,8 @@ public class AuthService {
                     .build();
 
         } catch (Exception e) {
-            log.debug("Login attempt failed for user: {} from IP: {}",
-                     request.getUsernameOrEmail(), clientIp);
+            log.error("Login attempt failed for user: {} from IP: {} - Error: {}",
+                     request.getUsernameOrEmail(), clientIp, e.getMessage(), e);
 
             // Record failed login attempt by IP
             loginAttemptService.loginFailed(clientIp);

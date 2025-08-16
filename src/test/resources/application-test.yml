@@ -52,7 +52,7 @@ logging:
 # Application Specific Configuration for testing
 app:
   jwt:
-    secret: testSecretKeyForJWTTokenGenerationInTestEnvironment
+    secret: n836cbW4IVkqxupfmfmj9gjA0UlxbFCaielDg5ttghs=
     expiration: 3600000  # 1 hour
     refresh-expiration: 7200000  # 2 hours
   cors:

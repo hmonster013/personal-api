@@ -36,9 +36,9 @@ public class AuthController {
             AuthResponse authResponse = authService.login(request);
             log.info("User login successful: {}", request.getUsernameOrEmail());
             return ResponseUtil.success(authResponse, "Login successful");
-            
+
         } catch (Exception ex) {
-            log.debug("Login attempt failed for user: {}", request.getUsernameOrEmail());
+            log.error("Login attempt failed for user: {} - Error: {}", request.getUsernameOrEmail(), ex.getMessage(), ex);
             return ResponseUtil.unauthorized("Invalid username/email or password");
         }
     }

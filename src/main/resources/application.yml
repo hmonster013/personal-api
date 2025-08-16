@@ -113,7 +113,7 @@ logging:
 # Application Specific Configuration
 app:
   jwt:
-    secret: ${JWT_SECRET:bXlTZWN1cmVKV1RTZWNyZXRLZXlGb3JEZXZlbG9wbWVudDIwMjRXaXRoRXhhY3RseTI1NkJpdHNMZW5ndGg=}
+    secret: ${JWT_SECRET:FpLNf9TA//Qyp8CRQCwet5noMBMe32qclYttttqtixM=}
     expiration: ${JWT_EXPIRATION:86400000} # 24 hours
     refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000} # 7 days
   cors:
