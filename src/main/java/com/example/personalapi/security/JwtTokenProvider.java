@@ -7,6 +7,7 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
@@ -115,6 +116,56 @@ public class JwtTokenProvider {
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
+    }
+
+    /**
+     * Generate access token from Authentication
+     */
+    public String generateAccessToken(Authentication authentication) {
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        return generateToken(userDetails);
+    }
+
+    /**
+     * Generate refresh token from Authentication
+     */
+    public String generateRefreshToken(Authentication authentication) {
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        return generateRefreshToken(userDetails);
+    }
+
+    /**
+     * Get username from token
+     */
+    public String getUsernameFromToken(String token) {
+        return extractUsername(token);
+    }
+
+    /**
+     * Validate token without UserDetails
+     */
+    public boolean validateToken(String token) {
+        try {
+            extractAllClaims(token);
+            return !isTokenExpired(token);
+        } catch (Exception e) {
+            log.error("Invalid JWT token: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Get access token expiration in seconds
+     */
+    public Long getAccessTokenExpirationInSeconds() {
+        return jwtExpirationMs / 1000;
+    }
+
+    /**
+     * Get refresh token expiration in seconds
+     */
+    public Long getRefreshTokenExpirationInSeconds() {
+        return refreshExpirationMs / 1000;
     }
 
     /**

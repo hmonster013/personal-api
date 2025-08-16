@@ -51,8 +51,8 @@ public class BlogService {
             (skillIds == null || skillIds.isEmpty())) {
             blogs = blogRepository.findByStatus(Blog.Status.PUBLISHED, pageable);
         } else if (skillIds != null && !skillIds.isEmpty()) {
-            // Search by skill IDs
-            blogs = blogRepository.findBySkillIds(skillIds, pageable);
+            // Search by skill IDs - blog must contain ALL provided skill IDs
+            blogs = blogRepository.findBySkillIds(skillIds, skillIds.size(), pageable);
         } else if (keyword != null && !keyword.trim().isEmpty()) {
             // Search by keyword
             blogs = blogRepository.findByKeyword(keyword.trim(), pageable);
@@ -70,7 +70,7 @@ public class BlogService {
     }
     
     public Page<BlogDto> getBlogsBySkills(List<Long> skillIds, Pageable pageable) {
-        Page<Blog> blogs = blogRepository.findBySkillIds(skillIds, pageable);
+        Page<Blog> blogs = blogRepository.findBySkillIds(skillIds, skillIds.size(), pageable);
         return blogs.map(blogMapper::toDto);
     }
     

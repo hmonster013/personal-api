@@ -23,11 +23,11 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String usernameOrEmail) throws UsernameNotFoundException {
         log.debug("Loading user by username or email: {}", usernameOrEmail);
-        
-        return userRepository.findByUsernameOrEmail(usernameOrEmail)
+
+        return userRepository.findByUsernameOrEmailWithRoles(usernameOrEmail)
                 .orElseThrow(() -> {
-                    log.warn("User not found with username or email: {}", usernameOrEmail);
-                    return new UsernameNotFoundException("User not found with username or email: " + usernameOrEmail);
+                    log.debug("User not found with username or email: {}", usernameOrEmail);
+                    return new UsernameNotFoundException("Bad credentials");
                 });
     }
 }

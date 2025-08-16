@@ -66,7 +66,7 @@ public class SkillsService {
     public SkillsDto createSkill(SkillCreateRequest request) {
         Skills skill = new Skills();
         skill.setName(request.getName());
-        skill.setIcon(request.getDescription()); // Entity chỉ có 'name' và 'icon'
+        skill.setIcon(request.getIcon());
 
         Skills savedSkill = skillsRepository.save(skill);
         log.info("Created skill with ID: {}", savedSkill.getId());
@@ -80,8 +80,8 @@ public class SkillsService {
                     if (request.getName() != null) {
                         skill.setName(request.getName());
                     }
-                    if (request.getDescription() != null) {
-                        skill.setIcon(request.getDescription()); // Entity chỉ có 'name' và 'icon'
+                    if (request.getIcon() != null) {
+                        skill.setIcon(request.getIcon());
                     }
 
                     Skills savedSkill = skillsRepository.save(skill);

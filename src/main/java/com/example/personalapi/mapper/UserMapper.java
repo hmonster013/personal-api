@@ -1,0 +1,34 @@
+package com.example.personalapi.mapper;
+
+import com.example.personalapi.dto.response.UserDto;
+import com.example.personalapi.entity.User;
+import org.springframework.stereotype.Component;
+
+import java.util.stream.Collectors;
+
+@Component
+public class UserMapper {
+    
+    public UserDto toDto(User user) {
+        if (user == null) {
+            return null;
+        }
+        
+        return UserDto.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .fullName(user.getFullName())
+                .enabled(user.isEnabled())
+                .emailVerified(user.getIsEmailVerified())
+                .roles(user.getRoles().stream()
+                        .map(role -> role.getName())
+                        .collect(Collectors.toSet()))
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .build();
+    }
+}
