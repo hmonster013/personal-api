@@ -22,6 +22,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.MediaType;
 
 import java.util.List;
 
@@ -136,37 +138,46 @@ public class BlogController {
         }
     }
 
-    @PostMapping(URI.CREATE)
+    @PostMapping(value = URI.CREATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Create a new blog post", description = "Create a new blog post (Admin only)")
-    public ResponseEntity<BaseResponse<BlogDto>> createBlog(@Valid @RequestBody BlogCreateRequest request) {
+    @Operation(summary = "Create a new blog post", description = "Create a new blog post with optional cover image (Admin only)")
+    public ResponseEntity<BaseResponse<BlogDto>> createBlog(
+            @RequestPart("blog") @Valid BlogCreateRequest request,
+            @RequestPart(value = "coverImage", required = false) MultipartFile coverImage) {
         try {
-            BlogDto createdBlog = blogService.createBlog(request);
-            log.info("Created new blog with ID: {}", createdBlog.getId());
+            BlogDto createdBlog = blogService.createBlog(request, coverImage);
+            log.info("Created new blog with ID: {} and title: {}", createdBlog.getId(), createdBlog.getTitle());
             return ResponseUtil.created(createdBlog, "Blog created successfully");
 
+        } catch (IllegalArgumentException ex) {
+            log.error("Invalid data for creating blog: {}", ex.getMessage());
+            return ResponseUtil.badRequest("Invalid data: " + ex.getMessage());
         } catch (Exception ex) {
             log.error("Error creating blog", ex);
             return ResponseUtil.internalServerError("An error occurred while creating blog");
         }
     }
 
-    @PutMapping("/{id}" + URI.UPDATE)
+    @PutMapping(value = "/{id}" + URI.UPDATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Update blog post", description = "Update an existing blog post (Admin only)")
+    @Operation(summary = "Update blog post", description = "Update an existing blog post with optional cover image (Admin only)")
     public ResponseEntity<BaseResponse<BlogDto>> updateBlog(
             @PathVariable Long id,
-            @Valid @RequestBody BlogUpdateRequest request) {
+            @RequestPart("blog") @Valid BlogUpdateRequest request,
+            @RequestPart(value = "coverImage", required = false) MultipartFile coverImage) {
         try {
-            return blogService.updateBlog(id, request)
+            return blogService.updateBlog(id, request, coverImage)
                     .map(updatedBlog -> {
-                        log.info("Updated blog with ID: {}", id);
+                        log.info("Updated blog with ID: {} and title: {}", id, updatedBlog.getTitle());
                         return ResponseUtil.success(updatedBlog, "Blog updated successfully");
                     })
                     .orElse(ResponseUtil.notFound("Blog with ID [" + id + "] not found"));
 
+        } catch (IllegalArgumentException ex) {
+            log.error("Invalid data for updating blog with ID {}: {}", id, ex.getMessage());
+            return ResponseUtil.badRequest("Invalid data: " + ex.getMessage());
         } catch (Exception ex) {
             log.error("Error updating blog with ID: {}", id, ex);
             return ResponseUtil.internalServerError("An error occurred while updating blog");
