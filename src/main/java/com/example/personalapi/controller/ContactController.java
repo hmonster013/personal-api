@@ -9,6 +9,7 @@ import com.example.personalapi.service.ContactService;
 import com.example.personalapi.utils.ResponseUtil;
 import com.example.personalapi.utils.URI;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
@@ -23,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -83,15 +87,48 @@ public class ContactController {
     }
     
     @GetMapping(URI.LIST)
-    @Operation(summary = "Get all contacts with pagination")
+    @Operation(summary = "Get all contacts with pagination and filtering")
     public ResponseEntity<BaseResponse<Page<ContactDto>>> getAllContacts(
+            @Parameter(description = "Keyword to search in name, email, subject, or message")
+            @RequestParam(required = false) String kw,
+
+            @Parameter(description = "Filter by contact status")
+            @RequestParam(required = false) Contact.Status status,
+
+            @Parameter(description = "Filter by email (partial match)")
+            @RequestParam(required = false) String email,
+
+            @Parameter(description = "Filter contacts from this date (YYYY-MM-DD)")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+
+            @Parameter(description = "Filter contacts to this date (YYYY-MM-DD)")
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+
+            @Parameter(description = "Page number (0-based)")
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        
-        Pageable pageable = PageRequest.of(page, size);
-        Page<ContactDto> contacts = contactService.getAllContacts(pageable);
-        
-        return ResponseUtil.success(contacts);
+
+            @Parameter(description = "Page size")
+            @RequestParam(defaultValue = "20") int size,
+
+            @Parameter(description = "Sort direction (asc/desc)")
+            @RequestParam(defaultValue = "desc") String sortDir) {
+
+        try {
+            Sort sort = sortDir.equalsIgnoreCase("asc") ?
+                       Sort.by("createdAt").ascending() :
+                       Sort.by("createdAt").descending();
+
+            Pageable pageable = PageRequest.of(page, size, sort);
+            Page<ContactDto> contacts = contactService.searchContacts(kw, status, email, fromDate, toDate, pageable);
+
+            log.info("Retrieved contacts list - page: {}, size: {}, keyword: {}, status: {}, email: {}, fromDate: {}, toDate: {}",
+                    page, size, kw, status, email, fromDate, toDate);
+            return ResponseUtil.success(contacts);
+
+        } catch (Exception ex) {
+            log.error("Error retrieving contacts list", ex);
+            return ResponseUtil.internalServerError("An error occurred while retrieving contacts");
+        }
     }
     
     @GetMapping("/{id}")

@@ -14,7 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Optional;
 
 @Service
@@ -40,6 +42,47 @@ public class ContactService {
     
     public Page<ContactDto> getAllContacts(Pageable pageable) {
         Page<Contact> contacts = contactRepository.findAll(pageable);
+        return contacts.map(contactMapper::toDto);
+    }
+
+    public Page<ContactDto> searchContacts(String keyword, Contact.Status status, String email,
+                                          LocalDate fromDate, LocalDate toDate, Pageable pageable) {
+
+        // Convert LocalDate to LocalDateTime for database query
+        LocalDateTime fromDateTime = fromDate != null ? fromDate.atStartOfDay() : null;
+        LocalDateTime toDateTime = toDate != null ? toDate.atTime(LocalTime.MAX) : null;
+
+        Page<Contact> contacts;
+
+        // If no filters provided, return all contacts
+        if ((keyword == null || keyword.trim().isEmpty()) &&
+            status == null &&
+            (email == null || email.trim().isEmpty()) &&
+            fromDate == null &&
+            toDate == null) {
+            contacts = contactRepository.findAll(pageable);
+        } else {
+            // Use the comprehensive filter query
+            contacts = contactRepository.findWithFilters(
+                keyword != null && !keyword.trim().isEmpty() ? keyword.trim() : null,
+                status != null ? status.name() : null,
+                email != null && !email.trim().isEmpty() ? email.trim() : null,
+                fromDateTime,
+                toDateTime,
+                pageable
+            );
+        }
+
+        return contacts.map(contactMapper::toDto);
+    }
+
+    public Page<ContactDto> getContactsByStatus(Contact.Status status, Pageable pageable) {
+        Page<Contact> contacts = contactRepository.findByStatus(status, pageable);
+        return contacts.map(contactMapper::toDto);
+    }
+
+    public Page<ContactDto> searchContactsByKeyword(String keyword, Pageable pageable) {
+        Page<Contact> contacts = contactRepository.findByKeyword(keyword, pageable);
         return contacts.map(contactMapper::toDto);
     }
     
