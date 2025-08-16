@@ -106,9 +106,12 @@ public class LinksController {
     public ResponseEntity<BaseResponse<LinksDto>> createLink(@Valid @RequestBody LinksCreateRequest request) {
         try {
             LinksDto createdLink = linksService.createLink(request);
-            log.info("Created new link with ID: {}", createdLink.getId());
+            log.info("Created new link with ID: {} and title: {}", createdLink.getId(), createdLink.getTitle());
             return ResponseUtil.created(createdLink, "Link created successfully");
 
+        } catch (IllegalArgumentException ex) {
+            log.error("Invalid data for creating link: {}", ex.getMessage());
+            return ResponseUtil.badRequest("Invalid data: " + ex.getMessage());
         } catch (Exception ex) {
             log.error("Error creating link", ex);
             return ResponseUtil.internalServerError("An error occurred while creating link");
@@ -125,11 +128,14 @@ public class LinksController {
         try {
             return linksService.updateLink(id, request)
                     .map(updatedLink -> {
-                        log.info("Updated link with ID: {}", id);
+                        log.info("Updated link with ID: {} and title: {}", id, updatedLink.getTitle());
                         return ResponseUtil.success(updatedLink, "Link updated successfully");
                     })
                     .orElse(ResponseUtil.notFound("Link with ID [" + id + "] not found"));
 
+        } catch (IllegalArgumentException ex) {
+            log.error("Invalid data for updating link with ID {}: {}", id, ex.getMessage());
+            return ResponseUtil.badRequest("Invalid data: " + ex.getMessage());
         } catch (Exception ex) {
             log.error("Error updating link with ID: {}", id, ex);
             return ResponseUtil.internalServerError("An error occurred while updating link");

@@ -22,6 +22,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.MediaType;
 
 import java.util.List;
 
@@ -128,27 +130,17 @@ public class ProjectController {
         return ResponseUtil.success(projects);
     }
     
-    @GetMapping("/with-github")
-    @Operation(summary = "Get projects with GitHub links")
-    public ResponseEntity<BaseResponse<List<ProjectDto>>> getProjectsWithGithub() {
-        List<ProjectDto> projects = projectService.getProjectsWithGithub();
-        return ResponseUtil.success(projects);
-    }
-    
-    @GetMapping("/with-website")
-    @Operation(summary = "Get projects with website links")
-    public ResponseEntity<BaseResponse<List<ProjectDto>>> getProjectsWithWebsite() {
-        List<ProjectDto> projects = projectService.getProjectsWithWebsite();
-        return ResponseUtil.success(projects);
-    }
 
-    @PostMapping(URI.CREATE)
+
+    @PostMapping(value = URI.CREATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Create a new project", description = "Create a new project (Admin only)")
-    public ResponseEntity<BaseResponse<ProjectDto>> createProject(@Valid @RequestBody ProjectCreateRequest request) {
+    @Operation(summary = "Create a new project", description = "Create a new project with optional images (Admin only)")
+    public ResponseEntity<BaseResponse<ProjectDto>> createProject(
+            @RequestPart("project") @Valid ProjectCreateRequest request,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images) {
         try {
-            ProjectDto createdProject = projectService.createProject(request);
+            ProjectDto createdProject = projectService.createProject(request, images);
             log.info("Created new project with ID: {}", createdProject.getId());
             return ResponseUtil.created(createdProject, "Project created successfully");
 
@@ -158,15 +150,18 @@ public class ProjectController {
         }
     }
 
-    @PutMapping("/{id}" + URI.UPDATE)
+
+
+    @PutMapping(value = "/{id}" + URI.UPDATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Update project", description = "Update an existing project (Admin only)")
+    @Operation(summary = "Update project", description = "Update an existing project with optional images (Admin only)")
     public ResponseEntity<BaseResponse<ProjectDto>> updateProject(
             @PathVariable Long id,
-            @Valid @RequestBody ProjectUpdateRequest request) {
+            @RequestPart("project") @Valid ProjectUpdateRequest request,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images) {
         try {
-            return projectService.updateProject(id, request)
+            return projectService.updateProject(id, request, images)
                     .map(updatedProject -> {
                         log.info("Updated project with ID: {}", id);
                         return ResponseUtil.success(updatedProject, "Project updated successfully");
@@ -178,6 +173,8 @@ public class ProjectController {
             return ResponseUtil.internalServerError("An error occurred while updating project");
         }
     }
+
+
 
     @DeleteMapping("/{id}" + URI.DELETE)
     @PreAuthorize("hasRole('ADMIN')")
@@ -198,4 +195,6 @@ public class ProjectController {
             return ResponseUtil.internalServerError("An error occurred while deleting project");
         }
     }
+
+
 }

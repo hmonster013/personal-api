@@ -8,32 +8,19 @@ import lombok.Data;
 @Schema(description = "Request DTO for updating an existing link")
 public class LinksUpdateRequest {
 
+    @Size(max = 100, message = "Name must not exceed 100 characters")
+    @Schema(description = "Name of the link", example = "Github")
+    private String name;
+
     @Size(max = 100, message = "Title must not exceed 100 characters")
-    @Schema(description = "Title of the link", example = "My GitHub Profile")
+    @Schema(description = "Title of the link", example = "Code Hosting")
     private String title;
 
     @Size(max = 500, message = "URL must not exceed 500 characters")
-    @Schema(description = "URL of the link", example = "https://github.com/username")
+    @Schema(description = "URL of the link", example = "https://github.com/hmonster013")
     private String url;
 
-    @Size(max = 500, message = "Description must not exceed 500 characters")
-    @Schema(description = "Description of the link", example = "My personal GitHub repository with various projects")
-    private String description;
-
-    @Size(max = 50, message = "Category must not exceed 50 characters")
-    @Schema(description = "Category of the link", example = "Social Media")
-    private String category;
-
     @Size(max = 200, message = "Icon URL must not exceed 200 characters")
-    @Schema(description = "URL of the icon", example = "https://github.com/favicon.ico")
-    private String iconUrl;
-
-    @Schema(description = "Display order", example = "1")
-    private Integer displayOrder;
-
-    @Schema(description = "Whether the link is active", example = "true")
-    private Boolean isActive;
-
-    @Schema(description = "Whether to open link in new tab", example = "true")
-    private Boolean openInNewTab;
+    @Schema(description = "URL of the icon", example = "github-icon.png")
+    private String icon;
 }

@@ -5,6 +5,7 @@ import com.example.personalapi.dto.request.ProjectUpdateRequest;
 import com.example.personalapi.dto.response.ProjectDto;
 import com.example.personalapi.entity.Links;
 import com.example.personalapi.entity.Project;
+import com.example.personalapi.entity.ProjectImage;
 import com.example.personalapi.mapper.ProjectMapper;
 import com.example.personalapi.repository.ProjectRepository;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -26,6 +28,7 @@ public class ProjectService {
     
     private final ProjectRepository projectRepository;
     private final ProjectMapper projectMapper;
+    private final ProjectImageService projectImageService;
     
     public Page<ProjectDto> getAllProjects(Pageable pageable) {
         Page<Project> projects = projectRepository.findAll(pageable);
@@ -68,8 +71,10 @@ public class ProjectService {
                 .collect(Collectors.toList());
     }
 
+
+
     @Transactional
-    public ProjectDto createProject(ProjectCreateRequest request) {
+    public ProjectDto createProject(ProjectCreateRequest request, List<MultipartFile> imageFiles) {
         Project project = new Project();
         project.setName(request.getName());
         project.setDescriptions(request.getDescription()); // Entity có field 'descriptions'
@@ -94,11 +99,21 @@ public class ProjectService {
 
         Project savedProject = projectRepository.save(project);
         log.info("Created project with ID: {}", savedProject.getId());
+
+        // Upload images if provided
+        if (imageFiles != null && !imageFiles.isEmpty()) {
+            List<ProjectImage> projectImages = projectImageService.uploadProjectImages(savedProject, imageFiles);
+            savedProject.setImages(projectImages);
+            log.info("Uploaded {} images for project ID: {}", projectImages.size(), savedProject.getId());
+        }
+
         return projectMapper.toDto(savedProject);
     }
 
+
+
     @Transactional
-    public Optional<ProjectDto> updateProject(Long id, ProjectUpdateRequest request) {
+    public Optional<ProjectDto> updateProject(Long id, ProjectUpdateRequest request, List<MultipartFile> imageFiles) {
         return projectRepository.findById(id)
                 .map(project -> {
                     if (request.getName() != null) {
@@ -132,17 +147,32 @@ public class ProjectService {
 
                     Project savedProject = projectRepository.save(project);
                     log.info("Updated project with ID: {}", savedProject.getId());
+
+                    // Update images if provided
+                    if (imageFiles != null && !imageFiles.isEmpty()) {
+                        List<ProjectImage> projectImages = projectImageService.updateProjectImages(savedProject, imageFiles);
+                        savedProject.setImages(projectImages);
+                        log.info("Updated {} images for project ID: {}", projectImages.size(), savedProject.getId());
+                    }
+
                     return projectMapper.toDto(savedProject);
                 });
     }
 
     @Transactional
     public boolean deleteProject(Long id) {
-        if (projectRepository.existsById(id)) {
-            projectRepository.deleteById(id);
-            log.info("Deleted project with ID: {}", id);
-            return true;
-        }
-        return false;
+        return projectRepository.findById(id)
+                .map(project -> {
+                    // Delete associated images first
+                    projectImageService.deleteProjectImages(project);
+
+                    // Delete the project
+                    projectRepository.deleteById(id);
+                    log.info("Deleted project with ID: {} and its associated images", id);
+                    return true;
+                })
+                .orElse(false);
     }
+
+
 }

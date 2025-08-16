@@ -11,7 +11,7 @@ public class LinksMapper {
         if (links == null) {
             return null;
         }
-        
+
         return LinksDto.builder()
                 .id(links.getId())
                 .name(links.getName())
@@ -25,7 +25,7 @@ public class LinksMapper {
         if (dto == null) {
             return null;
         }
-        
+
         Links links = new Links();
         links.setId(dto.getId());
         links.setName(dto.getName());

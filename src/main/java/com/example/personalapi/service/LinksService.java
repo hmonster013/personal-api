@@ -71,14 +71,37 @@ public class LinksService {
 
     @Transactional
     public LinksDto createLink(LinksCreateRequest request) {
+        // Validate required fields
+        if (request.getName() == null || request.getName().trim().isEmpty()) {
+            throw new IllegalArgumentException("Name is required");
+        }
+        if (request.getTitle() == null || request.getTitle().trim().isEmpty()) {
+            throw new IllegalArgumentException("Title is required");
+        }
+        if (request.getUrl() == null || request.getUrl().trim().isEmpty()) {
+            throw new IllegalArgumentException("URL is required");
+        }
+
+        // Check if link with same name already exists
+        String linkName = request.getName().trim();
+        if (linksRepository.findByName(linkName).isPresent()) {
+            throw new IllegalArgumentException("Link with name '" + linkName + "' already exists");
+        }
+
         Links link = new Links();
-        link.setName(request.getTitle()); // Entity có field 'name'
-        link.setTitle(request.getTitle());
-        link.setUrl(request.getUrl());
-        link.setIcon(request.getIconUrl()); // Entity có field 'icon'
+
+        // Map all fields with validation
+        link.setName(linkName);
+        link.setTitle(request.getTitle().trim());
+        link.setUrl(request.getUrl().trim());
+
+        // Set icon (can be null)
+        if (request.getIcon() != null && !request.getIcon().trim().isEmpty()) {
+            link.setIcon(request.getIcon().trim());
+        }
 
         Links savedLink = linksRepository.save(link);
-        log.info("Created link with ID: {}", savedLink.getId());
+        log.info("Created link with ID: {}, name: {} and title: {}", savedLink.getId(), savedLink.getName(), savedLink.getTitle());
         return linksMapper.toDto(savedLink);
     }
 
@@ -86,19 +109,47 @@ public class LinksService {
     public Optional<LinksDto> updateLink(Long id, LinksUpdateRequest request) {
         return linksRepository.findById(id)
                 .map(link -> {
-                    if (request.getTitle() != null) {
-                        link.setName(request.getTitle()); // Entity có field 'name'
-                        link.setTitle(request.getTitle());
+                    boolean hasChanges = false;
+
+                    // Update name
+                    if (request.getName() != null && !request.getName().trim().isEmpty()) {
+                        String newName = request.getName().trim();
+
+                        // Check if another link with same name exists (excluding current link)
+                        Optional<Links> existingLink = linksRepository.findByName(newName);
+                        if (existingLink.isPresent() && !existingLink.get().getId().equals(id)) {
+                            throw new IllegalArgumentException("Link with name '" + newName + "' already exists");
+                        }
+
+                        link.setName(newName);
+                        hasChanges = true;
                     }
-                    if (request.getUrl() != null) {
-                        link.setUrl(request.getUrl());
+
+                    // Update title
+                    if (request.getTitle() != null && !request.getTitle().trim().isEmpty()) {
+                        link.setTitle(request.getTitle().trim());
+                        hasChanges = true;
                     }
-                    if (request.getIconUrl() != null) {
-                        link.setIcon(request.getIconUrl()); // Entity có field 'icon'
+
+                    // Update URL
+                    if (request.getUrl() != null && !request.getUrl().trim().isEmpty()) {
+                        link.setUrl(request.getUrl().trim());
+                        hasChanges = true;
+                    }
+
+                    // Update icon
+                    if (request.getIcon() != null) {
+                        String icon = request.getIcon().trim();
+                        link.setIcon(icon.isEmpty() ? null : icon);
+                        hasChanges = true;
+                    }
+
+                    if (!hasChanges) {
+                        log.info("No changes detected for link with ID: {}", id);
                     }
 
                     Links savedLink = linksRepository.save(link);
-                    log.info("Updated link with ID: {}", savedLink.getId());
+                    log.info("Updated link with ID: {}, name: {} and title: {}", savedLink.getId(), savedLink.getName(), savedLink.getTitle());
                     return linksMapper.toDto(savedLink);
                 });
     }
