@@ -19,9 +19,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping(URI.API + URI.V1 + URI.EXPERIENCES)
@@ -100,13 +102,15 @@ public class ExperienceController {
         }
     }
 
-    @PostMapping(URI.CREATE)
+    @PostMapping(value = URI.CREATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Create a new experience", description = "Create a new experience (Admin only)")
-    public ResponseEntity<BaseResponse<ExperienceDto>> createExperience(@Valid @RequestBody ExperienceCreateRequest request) {
+    @Operation(summary = "Create a new experience with optional company image", description = "Create a new experience with optional company image upload (Admin only)")
+    public ResponseEntity<BaseResponse<ExperienceDto>> createExperience(
+            @Valid @RequestPart("experience") ExperienceCreateRequest request,
+            @RequestPart(value = "companyImage", required = false) MultipartFile companyImage) {
         try {
-            ExperienceDto createdExperience = experienceService.createExperience(request);
+            ExperienceDto createdExperience = experienceService.createExperience(request, companyImage);
             log.info("Created new experience with ID: {}", createdExperience.getId());
             return ResponseUtil.created(createdExperience, "Experience created successfully");
 
@@ -116,15 +120,16 @@ public class ExperienceController {
         }
     }
 
-    @PutMapping("/{id}" + URI.UPDATE)
+    @PutMapping(value = "/{id}" + URI.UPDATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Update experience", description = "Update an existing experience (Admin only)")
+    @Operation(summary = "Update experience with optional company image", description = "Update an existing experience with optional company image upload (Admin only)")
     public ResponseEntity<BaseResponse<ExperienceDto>> updateExperience(
             @PathVariable Long id,
-            @Valid @RequestBody ExperienceUpdateRequest request) {
+            @Valid @RequestPart("experience") ExperienceUpdateRequest request,
+            @RequestPart(value = "companyImage", required = false) MultipartFile companyImage) {
         try {
-            return experienceService.updateExperience(id, request)
+            return experienceService.updateExperience(id, request, companyImage)
                     .map(updatedExperience -> {
                         log.info("Updated experience with ID: {}", id);
                         return ResponseUtil.success(updatedExperience, "Experience updated successfully");
