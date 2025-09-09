@@ -1,10 +1,7 @@
 package com.example.personalapi.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -20,6 +17,7 @@ import java.util.stream.Collectors;
  */
 @Entity
 @Table(name = "users")
+@Builder
 @Getter
 @Setter
 @NoArgsConstructor
@@ -49,6 +47,14 @@ public class User extends BaseEntity implements UserDetails {
 
     @Column(name = "is_active")
     private Boolean isActive = true;
+
+    @Column(name = "is_enabled")
+    @Builder.Default
+    private boolean enabled = true;
+
+    @Column(name = "account_non_locked")
+    @Builder.Default
+    private boolean accountNonLocked = true;
 
     @Column(name = "is_email_verified")
     private Boolean isEmailVerified = false;

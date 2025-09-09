@@ -1,13 +1,13 @@
 package com.example.personalapi.controller;
 
 import com.example.personalapi.dto.response.ProjectDto;
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.example.personalapi.dto.request.ProjectCreateRequest;
 import com.example.personalapi.dto.request.ProjectUpdateRequest;
 import com.example.personalapi.service.ProjectService;
 import com.example.personalapi.utils.MessageConstants;
 import com.example.personalapi.utils.ResponseUtil;
-import com.example.personalapi.utils.URI;
+import com.example.personalapi.utils.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -28,7 +28,7 @@ import org.springframework.http.MediaType;
 import java.util.List;
 
 @RestController
-@RequestMapping(URI.API + URI.V1 + URI.PROJECTS)
+@RequestMapping(ApiPaths.API + ApiPaths.V1 + ApiPaths.PROJECTS)
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Project", description = "Project management endpoints")
@@ -36,9 +36,9 @@ public class ProjectController {
 
     private final ProjectService projectService;
 
-    @GetMapping(URI.LIST)
+    @GetMapping(ApiPaths.LIST)
     @Operation(summary = "Get all projects with pagination and filtering")
-    public ResponseEntity<BaseResponse<Page<ProjectDto>>> getProjectsList(
+    public ResponseEntity<ApiResponse<Page<ProjectDto>>> getProjectsList(
             @Parameter(description = "Keyword to search in project name or description")
             @RequestParam(required = false) String kw,
             
@@ -68,9 +68,9 @@ public class ProjectController {
         }
     }
     
-    @GetMapping(URI.VIEW + "/{id}")
+    @GetMapping(ApiPaths.VIEW + "/{id}")
     @Operation(summary = "Get project details by ID")
-    public ResponseEntity<BaseResponse<ProjectDto>> getProjectDetail(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<ProjectDto>> getProjectDetail(@PathVariable Long id) {
         try {
             log.info("Retrieving project detail for ID: [{}]", id);
             
@@ -89,7 +89,7 @@ public class ProjectController {
     
     @GetMapping("/{id}")
     @Operation(summary = "Get project by ID (alternative endpoint)")
-    public ResponseEntity<BaseResponse<ProjectDto>> getProject(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<ProjectDto>> getProject(@PathVariable Long id) {
         try {
             return projectService.getProjectById(id)
                     .map(project -> {
@@ -104,9 +104,9 @@ public class ProjectController {
         }
     }
     
-    @GetMapping(URI.SEARCH)
+    @GetMapping(ApiPaths.SEARCH)
     @Operation(summary = "Search projects by keyword")
-    public ResponseEntity<BaseResponse<Page<ProjectDto>>> searchProjects(
+    public ResponseEntity<ApiResponse<Page<ProjectDto>>> searchProjects(
             @RequestParam String keyword,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size) {
@@ -119,7 +119,7 @@ public class ProjectController {
     
     @GetMapping("/by-skills")
     @Operation(summary = "Get projects by skill IDs")
-    public ResponseEntity<BaseResponse<Page<ProjectDto>>> getProjectsBySkills(
+    public ResponseEntity<ApiResponse<Page<ProjectDto>>> getProjectsBySkills(
             @RequestParam List<Long> skillIds,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size) {
@@ -132,11 +132,11 @@ public class ProjectController {
     
 
 
-    @PostMapping(value = URI.CREATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = ApiPaths.CREATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Create a new project", description = "Create a new project with optional images (Admin only)")
-    public ResponseEntity<BaseResponse<ProjectDto>> createProject(
+    public ResponseEntity<ApiResponse<ProjectDto>> createProject(
             @RequestPart("project") @Valid ProjectCreateRequest request,
             @RequestPart(value = "images", required = false) List<MultipartFile> images) {
         try {
@@ -152,11 +152,11 @@ public class ProjectController {
 
 
 
-    @PutMapping(value = "/{id}" + URI.UPDATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(value = "/{id}" + ApiPaths.UPDATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Update project", description = "Update an existing project with optional images (Admin only)")
-    public ResponseEntity<BaseResponse<ProjectDto>> updateProject(
+    public ResponseEntity<ApiResponse<ProjectDto>> updateProject(
             @PathVariable Long id,
             @RequestPart("project") @Valid ProjectUpdateRequest request,
             @RequestPart(value = "images", required = false) List<MultipartFile> images) {
@@ -176,11 +176,11 @@ public class ProjectController {
 
 
 
-    @DeleteMapping("/{id}" + URI.DELETE)
+    @DeleteMapping("/{id}" + ApiPaths.DELETE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Delete project", description = "Delete a project (Admin only)")
-    public ResponseEntity<BaseResponse<Void>> deleteProject(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteProject(@PathVariable Long id) {
         try {
             boolean deleted = projectService.deleteProject(id);
             if (deleted) {

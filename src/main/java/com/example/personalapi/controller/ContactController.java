@@ -3,11 +3,11 @@ package com.example.personalapi.controller;
 import com.example.personalapi.dto.request.ContactCreateRequest;
 import com.example.personalapi.dto.request.ContactUpdateRequest;
 import com.example.personalapi.dto.response.ContactDto;
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.example.personalapi.entity.Contact;
 import com.example.personalapi.service.ContactService;
 import com.example.personalapi.utils.ResponseUtil;
-import com.example.personalapi.utils.URI;
+import com.example.personalapi.utils.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -31,7 +31,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping(URI.API + URI.V1 + URI.CONTACTS)
+@RequestMapping(ApiPaths.API + ApiPaths.V1 + ApiPaths.CONTACTS)
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Contact", description = "Contact management endpoints")
@@ -39,9 +39,9 @@ public class ContactController {
 
     private final ContactService contactService;
 
-    @PostMapping(URI.CREATE)
+    @PostMapping(ApiPaths.CREATE)
     @Operation(summary = "Create a new contact")
-    public ResponseEntity<BaseResponse<Map<String, Object>>> createContact(
+    public ResponseEntity<ApiResponse<Map<String, Object>>> createContact(
             @Valid @RequestBody ContactCreateRequest request,
             BindingResult bindingResult,
             HttpServletRequest httpRequest) {
@@ -59,7 +59,7 @@ public class ContactController {
                 );
                 
                 return ResponseEntity.badRequest()
-                        .body(BaseResponse.<Map<String, Object>>builder()
+                        .body(ApiResponse.<Map<String, Object>>builder()
                                 .success(false)
                                 .message("Invalid data")
                                 .errors(errors)
@@ -74,7 +74,7 @@ public class ContactController {
             log.info("Contact created successfully [{}] - {}", contact.getId(), contact.getFullName());
             
             return ResponseEntity.status(201)
-                    .body(BaseResponse.<Map<String, Object>>builder()
+                    .body(ApiResponse.<Map<String, Object>>builder()
                             .success(true)
                             .message("Message sent successfully! We will respond as soon as possible.")
                             .data(responseData)
@@ -86,9 +86,9 @@ public class ContactController {
         }
     }
     
-    @GetMapping(URI.LIST)
+    @GetMapping(ApiPaths.LIST)
     @Operation(summary = "Get all contacts with pagination and filtering")
-    public ResponseEntity<BaseResponse<Page<ContactDto>>> getAllContacts(
+    public ResponseEntity<ApiResponse<Page<ContactDto>>> getAllContacts(
             @Parameter(description = "Keyword to search in name, email, subject, or message")
             @RequestParam(required = false) String kw,
 
@@ -133,17 +133,17 @@ public class ContactController {
     
     @GetMapping("/{id}")
     @Operation(summary = "Get contact by ID")
-    public ResponseEntity<BaseResponse<ContactDto>> getContact(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<ContactDto>> getContact(@PathVariable Long id) {
         return contactService.getContactById(id)
                 .map(contact -> ResponseUtil.success(contact))
                 .orElse(ResponseUtil.notFound("Contact not found"));
     }
     
-    @PutMapping("/{id}" + URI.STATUS)
+    @PutMapping("/{id}" + ApiPaths.STATUS)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Update contact status (Admin only)")
-    public ResponseEntity<BaseResponse<ContactDto>> updateContactStatus(
+    public ResponseEntity<ApiResponse<ContactDto>> updateContactStatus(
             @PathVariable Long id,
             @RequestParam Contact.Status status) {
 
@@ -151,11 +151,11 @@ public class ContactController {
         return ResponseUtil.success(updated, "Contact status updated successfully");
     }
 
-    @PutMapping("/{id}" + URI.UPDATE)
+    @PutMapping("/{id}" + ApiPaths.UPDATE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Update contact (Admin only)")
-    public ResponseEntity<BaseResponse<ContactDto>> updateContact(
+    public ResponseEntity<ApiResponse<ContactDto>> updateContact(
             @PathVariable Long id,
             @Valid @RequestBody ContactUpdateRequest request) {
         try {
@@ -172,11 +172,11 @@ public class ContactController {
         }
     }
 
-    @DeleteMapping("/{id}" + URI.DELETE)
+    @DeleteMapping("/{id}" + ApiPaths.DELETE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Delete contact (Admin only)")
-    public ResponseEntity<BaseResponse<Void>> deleteContact(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteContact(@PathVariable Long id) {
         try {
             boolean deleted = contactService.deleteContact(id);
             if (deleted) {

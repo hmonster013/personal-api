@@ -4,10 +4,10 @@ package com.example.personalapi.utils;
  * URI constants for API endpoints
  * Centralized management of all API endpoint paths
  */
-public final class URI {
+public final class ApiPaths {
 
     // Private constructor to prevent instantiation
-    private URI() {
+    private ApiPaths() {
         throw new UnsupportedOperationException("Utility class cannot be instantiated");
     }
 
@@ -27,6 +27,9 @@ public final class URI {
     public static final String VIEW = "/view";
     public static final String UPDATE = "/update";
     public static final String DELETE = "/delete";
+    public static final String ID_PARAM = "/{id}";
+    public static final String ENABLE = "/enable";
+    public static final String DISABLE = "/disable";
 
     // Resource paths
     public static final String CONFIGS = "/configs";
@@ -51,4 +54,6 @@ public final class URI {
     public static final String ALL_CONFIGS = "/all-configs";
     public static final String UPLOAD = "/upload";
     public static final String DOWNLOAD = "/download";
+
+    public static final String PROFILE = "/profile";
 }

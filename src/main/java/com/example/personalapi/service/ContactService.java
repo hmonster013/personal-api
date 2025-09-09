@@ -48,29 +48,28 @@ public class ContactService {
     public Page<ContactDto> searchContacts(String keyword, Contact.Status status, String email,
                                           LocalDate fromDate, LocalDate toDate, Pageable pageable) {
 
-        // Convert LocalDate to LocalDateTime for database query
-        LocalDateTime fromDateTime = fromDate != null ? fromDate.atStartOfDay() : null;
-        LocalDateTime toDateTime = toDate != null ? toDate.atTime(LocalTime.MAX) : null;
-
         Page<Contact> contacts;
 
-        // If no filters provided, return all contacts
-        if ((keyword == null || keyword.trim().isEmpty()) &&
-            status == null &&
-            (email == null || email.trim().isEmpty()) &&
-            fromDate == null &&
-            toDate == null) {
-            contacts = contactRepository.findAll(pageable);
+        // Apply filters step by step
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            // Search by keyword in multiple fields
+            String searchKeyword = keyword.trim();
+            contacts = contactRepository.findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrSubjectContainingIgnoreCaseOrMessageContainingIgnoreCase(
+                searchKeyword, searchKeyword, searchKeyword, searchKeyword, pageable);
+        } else if (status != null) {
+            // Filter by status only
+            contacts = contactRepository.findByStatus(status, pageable);
+        } else if (email != null && !email.trim().isEmpty()) {
+            // Filter by email only
+            contacts = contactRepository.findByEmailContainingIgnoreCase(email.trim(), pageable);
+        } else if (fromDate != null && toDate != null) {
+            // Filter by date range
+            LocalDateTime fromDateTime = fromDate.atStartOfDay();
+            LocalDateTime toDateTime = toDate.atTime(LocalTime.MAX);
+            contacts = contactRepository.findByCreatedAtBetween(fromDateTime, toDateTime, pageable);
         } else {
-            // Use the comprehensive filter query
-            contacts = contactRepository.findWithFilters(
-                keyword != null && !keyword.trim().isEmpty() ? keyword.trim() : null,
-                status != null ? status.name() : null,
-                email != null && !email.trim().isEmpty() ? email.trim() : null,
-                fromDateTime,
-                toDateTime,
-                pageable
-            );
+            // No filters, return all
+            contacts = contactRepository.findAll(pageable);
         }
 
         return contacts.map(contactMapper::toDto);
@@ -82,7 +81,9 @@ public class ContactService {
     }
 
     public Page<ContactDto> searchContactsByKeyword(String keyword, Pageable pageable) {
-        Page<Contact> contacts = contactRepository.findByKeyword(keyword, pageable);
+        String searchKeyword = keyword.trim();
+        Page<Contact> contacts = contactRepository.findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrSubjectContainingIgnoreCaseOrMessageContainingIgnoreCase(
+            searchKeyword, searchKeyword, searchKeyword, searchKeyword, pageable);
         return contacts.map(contactMapper::toDto);
     }
     

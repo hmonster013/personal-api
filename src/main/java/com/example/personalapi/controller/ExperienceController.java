@@ -1,13 +1,13 @@
 package com.example.personalapi.controller;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.example.personalapi.dto.request.ExperienceCreateRequest;
 import com.example.personalapi.dto.request.ExperienceUpdateRequest;
 import com.example.personalapi.dto.response.ExperienceDto;
 import com.example.personalapi.service.ExperienceService;
 import com.example.personalapi.utils.MessageConstants;
 import com.example.personalapi.utils.ResponseUtil;
-import com.example.personalapi.utils.URI;
+import com.example.personalapi.utils.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping(URI.API + URI.V1 + URI.EXPERIENCES)
+@RequestMapping(ApiPaths.API + ApiPaths.V1 + ApiPaths.EXPERIENCES)
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Experience", description = "Experience management endpoints")
@@ -34,9 +34,9 @@ public class ExperienceController {
 
     private final ExperienceService experienceService;
 
-    @GetMapping(URI.LIST)
+    @GetMapping(ApiPaths.LIST)
     @Operation(summary = "Get all experiences with pagination and filtering")
-    public ResponseEntity<BaseResponse<Page<ExperienceDto>>> getExperiencesList(
+    public ResponseEntity<ApiResponse<Page<ExperienceDto>>> getExperiencesList(
             @Parameter(description = "Keyword to search in company name or job title")
             @RequestParam(required = false) String kw,
             
@@ -66,9 +66,9 @@ public class ExperienceController {
         }
     }
     
-    @GetMapping(URI.VIEW + "/{id}")
+    @GetMapping(ApiPaths.VIEW + "/{id}")
     @Operation(summary = "Get experience details by ID")
-    public ResponseEntity<BaseResponse<ExperienceDto>> getExperienceDetail(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<ExperienceDto>> getExperienceDetail(@PathVariable Long id) {
         try {
             log.info("Retrieving experience detail for ID: [{}]", id);
             
@@ -87,7 +87,7 @@ public class ExperienceController {
     
     @GetMapping("/{id}")
     @Operation(summary = "Get experience by ID (alternative endpoint)")
-    public ResponseEntity<BaseResponse<ExperienceDto>> getExperience(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<ExperienceDto>> getExperience(@PathVariable Long id) {
         try {
             return experienceService.getExperienceById(id)
                     .map(experience -> {
@@ -102,11 +102,11 @@ public class ExperienceController {
         }
     }
 
-    @PostMapping(value = URI.CREATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = ApiPaths.CREATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Create a new experience with optional company image", description = "Create a new experience with optional company image upload (Admin only)")
-    public ResponseEntity<BaseResponse<ExperienceDto>> createExperience(
+    public ResponseEntity<ApiResponse<ExperienceDto>> createExperience(
             @Valid @RequestPart("experience") ExperienceCreateRequest request,
             @RequestPart(value = "companyImage", required = false) MultipartFile companyImage) {
         try {
@@ -120,11 +120,11 @@ public class ExperienceController {
         }
     }
 
-    @PutMapping(value = "/{id}" + URI.UPDATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(value = "/{id}" + ApiPaths.UPDATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Update experience with optional company image", description = "Update an existing experience with optional company image upload (Admin only)")
-    public ResponseEntity<BaseResponse<ExperienceDto>> updateExperience(
+    public ResponseEntity<ApiResponse<ExperienceDto>> updateExperience(
             @PathVariable Long id,
             @Valid @RequestPart("experience") ExperienceUpdateRequest request,
             @RequestPart(value = "companyImage", required = false) MultipartFile companyImage) {
@@ -142,11 +142,11 @@ public class ExperienceController {
         }
     }
 
-    @DeleteMapping("/{id}" + URI.DELETE)
+    @DeleteMapping("/{id}" + ApiPaths.DELETE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Delete experience", description = "Delete an experience (Admin only)")
-    public ResponseEntity<BaseResponse<Void>> deleteExperience(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteExperience(@PathVariable Long id) {
         try {
             boolean deleted = experienceService.deleteExperience(id);
             if (deleted) {

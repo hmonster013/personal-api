@@ -21,33 +21,9 @@ public interface ContactRepository extends JpaRepository<Contact, Long> {
 
     long countByStatus(Contact.Status status);
 
-    // Search by keyword in name, email, subject, or message using native query
-    @Query(value = "SELECT * FROM contacts c WHERE " +
-           "LOWER(c.full_name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(c.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(c.subject) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(c.message) LIKE LOWER(CONCAT('%', :keyword, '%'))",
-           nativeQuery = true)
-    Page<Contact> findByKeyword(@Param("keyword") String keyword, Pageable pageable);
-
-    // Search with multiple filters using native query
-    @Query(value = "SELECT * FROM contacts c WHERE " +
-           "(:keyword IS NULL OR " +
-           "LOWER(c.full_name) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(c.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(c.subject) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(c.message) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
-           "(:status IS NULL OR c.status = :status) AND " +
-           "(:email IS NULL OR LOWER(c.email) LIKE LOWER(CONCAT('%', :email, '%'))) AND " +
-           "(:fromDate IS NULL OR c.created_at >= :fromDate) AND " +
-           "(:toDate IS NULL OR c.created_at <= :toDate)",
-           nativeQuery = true)
-    Page<Contact> findWithFilters(@Param("keyword") String keyword,
-                                  @Param("status") String status,
-                                  @Param("email") String email,
-                                  @Param("fromDate") LocalDateTime fromDate,
-                                  @Param("toDate") LocalDateTime toDate,
-                                  Pageable pageable);
+    // Simple method name queries that work reliably
+    Page<Contact> findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCaseOrSubjectContainingIgnoreCaseOrMessageContainingIgnoreCase(
+            String fullName, String email, String subject, String message, Pageable pageable);
 
     // Find by date range
     Page<Contact> findByCreatedAtBetween(LocalDateTime fromDate, LocalDateTime toDate, Pageable pageable);

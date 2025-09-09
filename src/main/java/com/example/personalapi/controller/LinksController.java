@@ -1,12 +1,12 @@
 package com.example.personalapi.controller;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.example.personalapi.dto.request.LinksCreateRequest;
 import com.example.personalapi.dto.request.LinksUpdateRequest;
 import com.example.personalapi.dto.response.LinksDto;
 import com.example.personalapi.service.LinksService;
 import com.example.personalapi.utils.ResponseUtil;
-import com.example.personalapi.utils.URI;
+import com.example.personalapi.utils.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -23,7 +23,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping(URI.API + URI.V1 + URI.LINKS)
+@RequestMapping(ApiPaths.API + ApiPaths.V1 + ApiPaths.LINKS)
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Links", description = "Links management endpoints")
@@ -31,9 +31,9 @@ public class LinksController {
 
     private final LinksService linksService;
 
-    @GetMapping(URI.LIST)
+    @GetMapping(ApiPaths.LIST)
     @Operation(summary = "Get all links with pagination and filtering")
-    public ResponseEntity<BaseResponse<Page<LinksDto>>> getLinksList(
+    public ResponseEntity<ApiResponse<Page<LinksDto>>> getLinksList(
             @Parameter(description = "Keyword to search in link name")
             @RequestParam(required = false) String kw,
             
@@ -63,9 +63,9 @@ public class LinksController {
         }
     }
     
-    @GetMapping(URI.VIEW + "/{name}")
+    @GetMapping(ApiPaths.VIEW + "/{name}")
     @Operation(summary = "Get link details by name")
-    public ResponseEntity<BaseResponse<LinksDto>> getLinkDetail(@PathVariable String name) {
+    public ResponseEntity<ApiResponse<LinksDto>> getLinkDetail(@PathVariable String name) {
         try {
             log.info("Retrieving link detail for name: [{}]", name);
             
@@ -84,7 +84,7 @@ public class LinksController {
     
     @GetMapping("/{id}")
     @Operation(summary = "Get link by ID")
-    public ResponseEntity<BaseResponse<LinksDto>> getLink(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<LinksDto>> getLink(@PathVariable Long id) {
         try {
             return linksService.getLinkById(id)
                     .map(link -> {
@@ -99,11 +99,11 @@ public class LinksController {
         }
     }
 
-    @PostMapping(URI.CREATE)
+    @PostMapping(ApiPaths.CREATE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Create a new link", description = "Create a new link (Admin only)")
-    public ResponseEntity<BaseResponse<LinksDto>> createLink(@Valid @RequestBody LinksCreateRequest request) {
+    public ResponseEntity<ApiResponse<LinksDto>> createLink(@Valid @RequestBody LinksCreateRequest request) {
         try {
             LinksDto createdLink = linksService.createLink(request);
             log.info("Created new link with ID: {} and title: {}", createdLink.getId(), createdLink.getTitle());
@@ -118,11 +118,11 @@ public class LinksController {
         }
     }
 
-    @PutMapping("/{id}" + URI.UPDATE)
+    @PutMapping("/{id}" + ApiPaths.UPDATE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Update link", description = "Update an existing link (Admin only)")
-    public ResponseEntity<BaseResponse<LinksDto>> updateLink(
+    public ResponseEntity<ApiResponse<LinksDto>> updateLink(
             @PathVariable Long id,
             @Valid @RequestBody LinksUpdateRequest request) {
         try {
@@ -142,11 +142,11 @@ public class LinksController {
         }
     }
 
-    @DeleteMapping("/{id}" + URI.DELETE)
+    @DeleteMapping("/{id}" + ApiPaths.DELETE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Delete link", description = "Delete a link (Admin only)")
-    public ResponseEntity<BaseResponse<Void>> deleteLink(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteLink(@PathVariable Long id) {
         try {
             boolean deleted = linksService.deleteLink(id);
             if (deleted) {

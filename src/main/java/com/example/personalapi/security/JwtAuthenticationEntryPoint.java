@@ -1,6 +1,6 @@
 package com.example.personalapi.security;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,7 +35,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         
-        BaseResponse<Object> errorResponse = BaseResponse.error(
+        ApiResponse<Object> errorResponse = ApiResponse.error(
             "Unauthorized: " + authException.getMessage(),
             request.getRequestURI()
         );

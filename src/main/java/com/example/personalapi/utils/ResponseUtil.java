@@ -1,6 +1,6 @@
 package com.example.personalapi.utils;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -17,89 +17,109 @@ public final class ResponseUtil {
 
     // ========== Success Responses ==========
 
-    public static <T> ResponseEntity<BaseResponse<T>> success(T data) {
-        return ResponseEntity.ok(BaseResponse.success(data));
+    public static <T> ResponseEntity<ApiResponse<T>> success(T data) {
+        return ResponseEntity.ok(ApiResponse.success(data));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> success(T data, String message) {
-        return ResponseEntity.ok(BaseResponse.success(data, message));
+    public static <T> ResponseEntity<ApiResponse<T>> success(T data, String message) {
+        return ResponseEntity.ok(ApiResponse.success(data, message));
     }
 
-    public static ResponseEntity<BaseResponse<Void>> success(String message) {
-        return ResponseEntity.ok(BaseResponse.success(null, message));
+    public static ResponseEntity<ApiResponse<Void>> success(String message) {
+        return ResponseEntity.ok(ApiResponse.success(null, message));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> created(T data) {
+    public static <T> ResponseEntity<ApiResponse<T>> ok(T data) {
+        return success(data);
+    }
+
+    public static <T> ResponseEntity<ApiResponse<T>> created(T data) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(BaseResponse.success(data, "Resource created successfully"));
+                .body(ApiResponse.success(data, "Resource created successfully"));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> created(T data, String message) {
+    public static <T> ResponseEntity<ApiResponse<T>> created(T data, String message) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(BaseResponse.success(data, message));
+                .body(ApiResponse.success(data, message));
+    }
+
+    public static <T> ResponseEntity<ApiResponse<T>> updated(T data) {
+        return ResponseEntity.ok(ApiResponse.success(data, MessageConstants.UPDATED, JCode.UPDATED));
+    }
+
+    public static <T> ResponseEntity<ApiResponse<T>> updated(T data, String message) {
+        return ResponseEntity.ok(ApiResponse.success(data, message, JCode.UPDATED));
+    }
+
+    public static <T> ResponseEntity<ApiResponse<T>> deleted() {
+        return ResponseEntity.ok(ApiResponse.success(null, MessageConstants.DELETED, JCode.DELETED));
+    }
+
+    public static <T> ResponseEntity<ApiResponse<T>> deleted(String message) {
+        return ResponseEntity.ok(ApiResponse.success(null, message, JCode.DELETED));
     }
 
     // ========== Error Responses ==========
 
-    public static <T> ResponseEntity<BaseResponse<T>> badRequest(String message) {
+    public static <T> ResponseEntity<ApiResponse<T>> badRequest(String message) {
         return ResponseEntity.badRequest()
-                .body(BaseResponse.error(message));
+                .body(ApiResponse.error(message));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> badRequest(String message, Object errors) {
+    public static <T> ResponseEntity<ApiResponse<T>> badRequest(String message, Object errors) {
         return ResponseEntity.badRequest()
-                .body(BaseResponse.error(message, errors));
+                .body(ApiResponse.error(message, errors));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> unauthorized(String message) {
+    public static <T> ResponseEntity<ApiResponse<T>> unauthorized(String message) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(BaseResponse.error(message));
+                .body(ApiResponse.error(message));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> forbidden(String message) {
+    public static <T> ResponseEntity<ApiResponse<T>> forbidden(String message) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                .body(BaseResponse.error(message));
+                .body(ApiResponse.error(message));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> notFound(String message) {
+    public static <T> ResponseEntity<ApiResponse<T>> notFound(String message) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(BaseResponse.error(message));
+                .body(ApiResponse.error(message));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> conflict(String message) {
+    public static <T> ResponseEntity<ApiResponse<T>> conflict(String message) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(BaseResponse.error(message));
+                .body(ApiResponse.error(message));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> unprocessableEntity(String message, Object errors) {
+    public static <T> ResponseEntity<ApiResponse<T>> unprocessableEntity(String message, Object errors) {
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
-                .body(BaseResponse.error(message, errors));
+                .body(ApiResponse.error(message, errors));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> tooManyRequests(String message) {
+    public static <T> ResponseEntity<ApiResponse<T>> tooManyRequests(String message) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
-                .body(BaseResponse.error(message));
+                .body(ApiResponse.error(message));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> internalServerError(String message) {
+    public static <T> ResponseEntity<ApiResponse<T>> internalServerError(String message) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(BaseResponse.error(message));
+                .body(ApiResponse.error(message));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> serviceUnavailable(String message) {
+    public static <T> ResponseEntity<ApiResponse<T>> serviceUnavailable(String message) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                .body(BaseResponse.error(message));
+                .body(ApiResponse.error(message));
     }
 
     // ========== Generic Error Response ==========
 
-    public static <T> ResponseEntity<BaseResponse<T>> error(String message, HttpStatus status) {
+    public static <T> ResponseEntity<ApiResponse<T>> error(String message, HttpStatus status) {
         return ResponseEntity.status(status)
-                .body(BaseResponse.error(message));
+                .body(ApiResponse.error(message));
     }
 
-    public static <T> ResponseEntity<BaseResponse<T>> error(String message, Object errors, HttpStatus status) {
+    public static <T> ResponseEntity<ApiResponse<T>> error(String message, Object errors, HttpStatus status) {
         return ResponseEntity.status(status)
-                .body(BaseResponse.error(message, errors));
+                .body(ApiResponse.error(message, errors));
     }
 }

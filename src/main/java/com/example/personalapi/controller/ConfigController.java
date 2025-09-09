@@ -1,9 +1,9 @@
 package com.example.personalapi.controller;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.example.personalapi.utils.AppConstants;
 import com.example.personalapi.utils.ResponseUtil;
-import com.example.personalapi.utils.URI;
+import com.example.personalapi.utils.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
@@ -16,14 +16,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping(URI.API + URI.V1 + URI.CONFIGS)
+@RequestMapping(ApiPaths.API + ApiPaths.V1 + ApiPaths.CONFIGS)
 @Slf4j
 @Tag(name = "Config", description = "System configuration endpoints")
 public class ConfigController {
 
-    @GetMapping(URI.ALL_CONFIGS)
+    @GetMapping(ApiPaths.ALL_CONFIGS)
     @Operation(summary = "Get all system configurations")
-    public ResponseEntity<BaseResponse<Map<String, Object>>> getAllConfig() {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getAllConfig() {
         try {
             Map<String, Object> resData = new HashMap<>();
             resData.put("baseLinks", AppConstants.BASE_LINKS);

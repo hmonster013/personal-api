@@ -1,12 +1,12 @@
 package com.example.personalapi.controller;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.example.personalapi.dto.request.SkillCreateRequest;
 import com.example.personalapi.dto.request.SkillUpdateRequest;
 import com.example.personalapi.dto.response.SkillsDto;
 import com.example.personalapi.service.SkillsService;
 import com.example.personalapi.utils.ResponseUtil;
-import com.example.personalapi.utils.URI;
+import com.example.personalapi.utils.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -23,7 +23,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping(URI.API + URI.V1 + URI.SKILLS)
+@RequestMapping(ApiPaths.API + ApiPaths.V1 + ApiPaths.SKILLS)
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Skills", description = "Skills management endpoints")
@@ -31,9 +31,9 @@ public class SkillsController {
 
     private final SkillsService skillsService;
 
-    @GetMapping(URI.LIST)
+    @GetMapping(ApiPaths.LIST)
     @Operation(summary = "Get all skills with pagination and filtering")
-    public ResponseEntity<BaseResponse<Page<SkillsDto>>> getSkillsList(
+    public ResponseEntity<ApiResponse<Page<SkillsDto>>> getSkillsList(
             @Parameter(description = "Keyword to search in skill name")
             @RequestParam(required = false) String kw,
             
@@ -65,7 +65,7 @@ public class SkillsController {
     
     @GetMapping("/{id}")
     @Operation(summary = "Get skill by ID")
-    public ResponseEntity<BaseResponse<SkillsDto>> getSkill(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<SkillsDto>> getSkill(@PathVariable Long id) {
         try {
             return skillsService.getSkillById(id)
                     .map(skill -> {
@@ -80,11 +80,11 @@ public class SkillsController {
         }
     }
 
-    @PostMapping(URI.CREATE)
+    @PostMapping(ApiPaths.CREATE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Create a new skill", description = "Create a new skill (Admin only)")
-    public ResponseEntity<BaseResponse<SkillsDto>> createSkill(@Valid @RequestBody SkillCreateRequest request) {
+    public ResponseEntity<ApiResponse<SkillsDto>> createSkill(@Valid @RequestBody SkillCreateRequest request) {
         try {
             SkillsDto createdSkill = skillsService.createSkill(request);
             log.info("Created new skill with ID: {}", createdSkill.getId());
@@ -96,11 +96,11 @@ public class SkillsController {
         }
     }
 
-    @PutMapping("/{id}" + URI.UPDATE)
+    @PutMapping("/{id}" + ApiPaths.UPDATE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Update skill", description = "Update an existing skill (Admin only)")
-    public ResponseEntity<BaseResponse<SkillsDto>> updateSkill(
+    public ResponseEntity<ApiResponse<SkillsDto>> updateSkill(
             @PathVariable Long id,
             @Valid @RequestBody SkillUpdateRequest request) {
         try {
@@ -117,11 +117,11 @@ public class SkillsController {
         }
     }
 
-    @DeleteMapping("/{id}" + URI.DELETE)
+    @DeleteMapping("/{id}" + ApiPaths.DELETE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Delete skill", description = "Delete a skill (Admin only)")
-    public ResponseEntity<BaseResponse<Void>> deleteSkill(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteSkill(@PathVariable Long id) {
         try {
             boolean deleted = skillsService.deleteSkill(id);
             if (deleted) {

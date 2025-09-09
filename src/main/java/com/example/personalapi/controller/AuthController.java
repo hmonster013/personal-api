@@ -1,6 +1,6 @@
 package com.example.personalapi.controller;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.example.personalapi.dto.request.ChangePasswordRequest;
 import com.example.personalapi.dto.request.LoginRequest;
 import com.example.personalapi.dto.request.RegisterRequest;
@@ -9,7 +9,7 @@ import com.example.personalapi.dto.response.AuthResponse;
 import com.example.personalapi.dto.response.UserDto;
 import com.example.personalapi.service.AuthService;
 import com.example.personalapi.utils.ResponseUtil;
-import com.example.personalapi.utils.URI;
+import com.example.personalapi.utils.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,7 +21,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping(URI.API + URI.V1 + URI.AUTH)
+@RequestMapping(ApiPaths.API + ApiPaths.V1 + ApiPaths.AUTH)
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Authentication", description = "Authentication and authorization endpoints")
@@ -29,9 +29,9 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @PostMapping(URI.LOGIN)
+    @PostMapping(ApiPaths.LOGIN)
     @Operation(summary = "User login", description = "Authenticate user and return JWT tokens")
-    public ResponseEntity<BaseResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
         try {
             AuthResponse authResponse = authService.login(request);
             log.info("User login successful: {}", request.getUsernameOrEmail());
@@ -43,9 +43,9 @@ public class AuthController {
         }
     }
     
-    @PostMapping(URI.REGISTER)
+    @PostMapping(ApiPaths.REGISTER)
     @Operation(summary = "User registration", description = "Register a new user account")
-    public ResponseEntity<BaseResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
         try {
             AuthResponse authResponse = authService.register(request);
             log.info("User registration successful: {}", request.getUsername());
@@ -57,9 +57,9 @@ public class AuthController {
         }
     }
     
-    @PostMapping(URI.REFRESH)
+    @PostMapping(ApiPaths.REFRESH)
     @Operation(summary = "Refresh access token", description = "Generate new access token using refresh token")
-    public ResponseEntity<BaseResponse<AuthResponse>> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
+    public ResponseEntity<ApiResponse<AuthResponse>> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
         try {
             AuthResponse authResponse = authService.refreshToken(request);
             log.info("Token refresh successful");
@@ -71,11 +71,11 @@ public class AuthController {
         }
     }
     
-    @GetMapping(URI.ME)
+    @GetMapping(ApiPaths.ME)
     @PreAuthorize("isAuthenticated()")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Get current user", description = "Get current authenticated user information")
-    public ResponseEntity<BaseResponse<UserDto>> getCurrentUser() {
+    public ResponseEntity<ApiResponse<UserDto>> getCurrentUser() {
         try {
             UserDto user = authService.getCurrentUser();
             return ResponseUtil.success(user, "User information retrieved successfully");
@@ -86,11 +86,11 @@ public class AuthController {
         }
     }
     
-    @PostMapping(URI.LOGOUT)
+    @PostMapping(ApiPaths.LOGOUT)
     @PreAuthorize("isAuthenticated()")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "User logout", description = "Logout current user (client should discard tokens)")
-    public ResponseEntity<BaseResponse<Void>> logout() {
+    public ResponseEntity<ApiResponse<Void>> logout() {
         try {
             // In a stateless JWT implementation, logout is typically handled on the client side
             // by simply discarding the tokens. However, you could implement token blacklisting
@@ -105,11 +105,11 @@ public class AuthController {
         }
     }
 
-    @PostMapping(URI.CHANGE_PASSWORD)
+    @PostMapping(ApiPaths.CHANGE_PASSWORD)
     @PreAuthorize("isAuthenticated()")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Change password", description = "Change current user's password")
-    public ResponseEntity<BaseResponse<Void>> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+    public ResponseEntity<ApiResponse<Void>> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         try {
             authService.changePassword(request);
             log.info("Password changed successfully");

@@ -1,13 +1,13 @@
 package com.example.personalapi.controller;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.example.personalapi.dto.request.BlogCreateRequest;
 import com.example.personalapi.dto.request.BlogUpdateRequest;
 import com.example.personalapi.dto.response.BlogDto;
 import com.example.personalapi.service.BlogService;
 import com.example.personalapi.utils.MessageConstants;
 import com.example.personalapi.utils.ResponseUtil;
-import com.example.personalapi.utils.URI;
+import com.example.personalapi.utils.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -28,7 +28,7 @@ import org.springframework.http.MediaType;
 import java.util.List;
 
 @RestController
-@RequestMapping(URI.API + URI.V1 + URI.BLOGS)
+@RequestMapping(ApiPaths.API + ApiPaths.V1 + ApiPaths.BLOGS)
 @RequiredArgsConstructor
 @Slf4j
 @Tag(name = "Blog", description = "Blog management endpoints")
@@ -36,9 +36,9 @@ public class BlogController {
 
     private final BlogService blogService;
 
-    @GetMapping(URI.LIST)
+    @GetMapping(ApiPaths.LIST)
     @Operation(summary = "Get all blogs with pagination and filtering")
-    public ResponseEntity<BaseResponse<Page<BlogDto>>> getBlogsList(
+    public ResponseEntity<ApiResponse<Page<BlogDto>>> getBlogsList(
             @Parameter(description = "Keyword to search in blog content")
             @RequestParam(required = false) String kw,
             
@@ -68,9 +68,9 @@ public class BlogController {
         }
     }
     
-    @GetMapping(URI.VIEW + "/{id}")
+    @GetMapping(ApiPaths.VIEW + "/{id}")
     @Operation(summary = "Get blog details by ID")
-    public ResponseEntity<BaseResponse<BlogDto>> getBlogDetail(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<BlogDto>> getBlogDetail(@PathVariable Long id) {
         try {
             log.info("Retrieving blog detail for ID: [{}]", id);
             
@@ -87,10 +87,10 @@ public class BlogController {
         }
     }
     
-    @GetMapping(URI.SEARCH)
+    @GetMapping(ApiPaths.SEARCH)
     @Operation(summary = "Search blogs by keyword and skills",
                description = "Search blogs with advanced filtering options")
-    public ResponseEntity<BaseResponse<Page<BlogDto>>> searchBlogs(
+    public ResponseEntity<ApiResponse<Page<BlogDto>>> searchBlogs(
             @Parameter(description = "Keyword to search in title, content, description")
             @RequestParam(required = false) String kw,
             
@@ -138,11 +138,11 @@ public class BlogController {
         }
     }
 
-    @PostMapping(value = URI.CREATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = ApiPaths.CREATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Create a new blog post", description = "Create a new blog post with optional cover image (Admin only)")
-    public ResponseEntity<BaseResponse<BlogDto>> createBlog(
+    public ResponseEntity<ApiResponse<BlogDto>> createBlog(
             @RequestPart("blog") @Valid BlogCreateRequest request,
             @RequestPart(value = "coverImage", required = false) MultipartFile coverImage) {
         try {
@@ -159,11 +159,11 @@ public class BlogController {
         }
     }
 
-    @PutMapping(value = "/{id}" + URI.UPDATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(value = "/{id}" + ApiPaths.UPDATE, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Update blog post", description = "Update an existing blog post with optional cover image (Admin only)")
-    public ResponseEntity<BaseResponse<BlogDto>> updateBlog(
+    public ResponseEntity<ApiResponse<BlogDto>> updateBlog(
             @PathVariable Long id,
             @RequestPart("blog") @Valid BlogUpdateRequest request,
             @RequestPart(value = "coverImage", required = false) MultipartFile coverImage) {
@@ -184,11 +184,11 @@ public class BlogController {
         }
     }
 
-    @DeleteMapping("/{id}" + URI.DELETE)
+    @DeleteMapping("/{id}" + ApiPaths.DELETE)
     @PreAuthorize("hasRole('ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Delete blog post", description = "Delete a blog post (Admin only)")
-    public ResponseEntity<BaseResponse<Void>> deleteBlog(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteBlog(@PathVariable Long id) {
         try {
             boolean deleted = blogService.deleteBlog(id);
             if (deleted) {

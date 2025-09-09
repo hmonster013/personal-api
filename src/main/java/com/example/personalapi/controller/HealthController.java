@@ -1,8 +1,8 @@
 package com.example.personalapi.controller;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import com.example.personalapi.utils.ResponseUtil;
-import com.example.personalapi.utils.URI;
+import com.example.personalapi.utils.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
@@ -20,14 +20,14 @@ import java.util.Map;
  * Provides health status and system information
  */
 @RestController
-@RequestMapping(URI.API + URI.V1 + URI.HEALTH)
+@RequestMapping(ApiPaths.API + ApiPaths.V1 + ApiPaths.HEALTH)
 @Slf4j
 @Tag(name = "Health", description = "Health check endpoints")
 public class HealthController {
 
     @GetMapping
     @Operation(summary = "Health check", description = "Check if the application is running")
-    public ResponseEntity<BaseResponse<Map<String, Object>>> health() {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> health() {
         try {
             Map<String, Object> healthInfo = new HashMap<>();
             healthInfo.put("status", "UP");
@@ -45,9 +45,9 @@ public class HealthController {
         }
     }
 
-    @GetMapping(URI.STATUS)
+    @GetMapping(ApiPaths.STATUS)
     @Operation(summary = "Detailed status check", description = "Get detailed application status information")
-    public ResponseEntity<BaseResponse<Map<String, Object>>> status() {
+    public ResponseEntity<ApiResponse<Map<String, Object>>> status() {
         try {
             Map<String, Object> statusInfo = new HashMap<>();
             statusInfo.put("application", "personal-api");

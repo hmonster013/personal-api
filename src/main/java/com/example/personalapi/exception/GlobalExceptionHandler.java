@@ -1,6 +1,6 @@
 package com.example.personalapi.exception;
 
-import com.example.personalapi.dto.BaseResponse;
+import com.example.personalapi.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
      * Handle validation errors
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<BaseResponse<Object>> handleValidationExceptions(
+    public ResponseEntity<ApiResponse<Object>> handleValidationExceptions(
             MethodArgumentNotValidException ex, HttpServletRequest request) {
         
         Map<String, String> errors = new HashMap<>();
@@ -42,7 +42,7 @@ public class GlobalExceptionHandler {
         
         log.warn("Validation error: {}", errors);
         
-        BaseResponse<Object> response = BaseResponse.error(
+        ApiResponse<Object> response = ApiResponse.error(
             "Validation failed",
             errors
         );
@@ -55,12 +55,12 @@ public class GlobalExceptionHandler {
      * Handle resource not found exceptions
      */
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<BaseResponse<Object>> handleResourceNotFoundException(
+    public ResponseEntity<ApiResponse<Object>> handleResourceNotFoundException(
             ResourceNotFoundException ex, HttpServletRequest request) {
         
         log.warn("Resource not found: {}", ex.getMessage());
         
-        BaseResponse<Object> response = BaseResponse.error(
+        ApiResponse<Object> response = ApiResponse.error(
             ex.getMessage(),
             request.getRequestURI()
         );
@@ -72,12 +72,12 @@ public class GlobalExceptionHandler {
      * Handle business logic exceptions
      */
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<BaseResponse<Object>> handleBusinessException(
+    public ResponseEntity<ApiResponse<Object>> handleBusinessException(
             BusinessException ex, HttpServletRequest request) {
         
         log.warn("Business exception: {}", ex.getMessage());
         
-        BaseResponse<Object> response = BaseResponse.error(
+        ApiResponse<Object> response = ApiResponse.error(
             ex.getMessage(),
             request.getRequestURI()
         );
@@ -89,12 +89,12 @@ public class GlobalExceptionHandler {
      * Handle authentication exceptions
      */
     @ExceptionHandler({AuthenticationException.class, BadCredentialsException.class})
-    public ResponseEntity<BaseResponse<Object>> handleAuthenticationException(
+    public ResponseEntity<ApiResponse<Object>> handleAuthenticationException(
             AuthenticationException ex, HttpServletRequest request) {
         
         log.warn("Authentication error: {}", ex.getMessage());
         
-        BaseResponse<Object> response = BaseResponse.error(
+        ApiResponse<Object> response = ApiResponse.error(
             "Authentication failed: " + ex.getMessage(),
             request.getRequestURI()
         );
@@ -106,12 +106,12 @@ public class GlobalExceptionHandler {
      * Handle access denied exceptions
      */
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<BaseResponse<Object>> handleAccessDeniedException(
+    public ResponseEntity<ApiResponse<Object>> handleAccessDeniedException(
             AccessDeniedException ex, HttpServletRequest request) {
         
         log.warn("Access denied: {}", ex.getMessage());
         
-        BaseResponse<Object> response = BaseResponse.error(
+        ApiResponse<Object> response = ApiResponse.error(
             "Access denied: " + ex.getMessage(),
             request.getRequestURI()
         );
@@ -123,7 +123,7 @@ public class GlobalExceptionHandler {
      * Handle method argument type mismatch
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<BaseResponse<Object>> handleMethodArgumentTypeMismatch(
+    public ResponseEntity<ApiResponse<Object>> handleMethodArgumentTypeMismatch(
             MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
         
         String message = String.format("Invalid value '%s' for parameter '%s'. Expected type: %s",
@@ -131,7 +131,7 @@ public class GlobalExceptionHandler {
         
         log.warn("Method argument type mismatch: {}", message);
         
-        BaseResponse<Object> response = BaseResponse.error(
+        ApiResponse<Object> response = ApiResponse.error(
             message,
             request.getRequestURI()
         );
@@ -143,12 +143,12 @@ public class GlobalExceptionHandler {
      * Handle illegal argument exceptions
      */
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<BaseResponse<Object>> handleIllegalArgumentException(
+    public ResponseEntity<ApiResponse<Object>> handleIllegalArgumentException(
             IllegalArgumentException ex, HttpServletRequest request) {
         
         log.warn("Illegal argument: {}", ex.getMessage());
         
-        BaseResponse<Object> response = BaseResponse.error(
+        ApiResponse<Object> response = ApiResponse.error(
             "Invalid argument: " + ex.getMessage(),
             request.getRequestURI()
         );
@@ -160,12 +160,12 @@ public class GlobalExceptionHandler {
      * Handle all other exceptions
      */
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<BaseResponse<Object>> handleGlobalException(
+    public ResponseEntity<ApiResponse<Object>> handleGlobalException(
             Exception ex, HttpServletRequest request) {
         
         log.error("Unexpected error occurred", ex);
         
-        BaseResponse<Object> response = BaseResponse.error(
+        ApiResponse<Object> response = ApiResponse.error(
             "An unexpected error occurred. Please try again later.",
             request.getRequestURI()
         );
